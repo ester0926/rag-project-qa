@@ -13,3 +13,6 @@ docs/*
 # 個人筆記
 RAG_Demo_實作指南.md
 RAG_實作紀錄_面試素材.md
+
+# 評估輸出（由 eval_answers.py 產生）
+results/

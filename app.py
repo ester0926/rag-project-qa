@@ -5,7 +5,7 @@ SUPPORT_THRESHOLD = 0.3   # 回答與段落的字面重疊度達到這個比例�
 
 st.set_page_config(page_title="專案問答助理", page_icon="🔎")
 st.title("專案問答助理（Local RAG）")
-st.caption("bge-m3 embedding → Chroma（Top-4）→ Qwen2.5-3B（Ollama，本地 GPU）")
+st.caption("300 字小塊：bge-m3 向量＋BM25（RRF）→ bge-reranker 重排前 10 → 回傳 3 張完整投影片（整理格式）→ Qwen2.5-3B（Ollama，本地 GPU）")
 
 q = st.text_input("問一個關於我專案的問題")
 if q:

@@ -1,3 +1,4 @@
+import os
 import re
 import sys
 from langchain_ollama import OllamaEmbeddings, ChatOllama
@@ -6,16 +7,65 @@ from opencc import OpenCC
 
 to_tw = OpenCC("s2twp")   # 簡體 → 台灣繁體（含用語轉換），小模型常混入簡體字，這裡做最後保險
 
-# 用法：python ask.py "問題" [chunk_size]，chunk_size 預設 500（對應 db_500）
-DB_SIZE = sys.argv[2] if __name__ == "__main__" and len(sys.argv) > 2 else "500"
+from hybrid import HybridRetriever, SlideStore, retrieve_parents
 
-db = Chroma(
-    persist_directory=f"db_{DB_SIZE}",
-    embedding_function=OllamaEmbeddings(model="bge-m3"),
-    collection_name="projects",
-)
-retriever = db.as_retriever(search_kwargs={"k": 4})
-llm = ChatOllama(model="qwen2.5:3b", temperature=0.1)
+# 用法：python ask.py "問題" [chunk_size] [mode] [parent]
+#   chunk_size：檢索用的索引（db_300／db_500…），預設 300（搭配整頁回傳）
+#   mode：vector｜bm25｜hybrid｜hybrid_rerank（預設；也可用環境變數 RAG_MODE 設定，app.py 會沿用）
+#   parent：1＝小塊檢索、整頁回傳（small-to-big，預設），0＝直接回傳 chunk（也可用 RAG_PARENT 設定）
+DB_SIZE = sys.argv[2] if __name__ == "__main__" and len(sys.argv) > 2 else os.environ.get("RAG_DB", "300")
+MODE = (sys.argv[3] if __name__ == "__main__" and len(sys.argv) > 3
+        else os.environ.get("RAG_MODE", "hybrid_rerank"))
+PARENT = (sys.argv[4] if __name__ == "__main__" and len(sys.argv) > 4 else os.environ.get("RAG_PARENT", "1")) == "1"
+
+# 由實驗決定（見 README）：
+# - N=10：sweep.py 裡 reranker 重排 10 段的 MRR 最高，速度是 20 段的一半
+# - 整頁回傳 3 張：eval_answers.py 裡重點涵蓋率與支持率最高；給 5 張反而讓 3B 模型更容易亂答、拒答率下降
+TOP_K = 3
+N_CANDIDATES = 10
+
+EMB = OllamaEmbeddings(model="bge-m3")
+_RETRIEVERS = {}
+_STORE = None
+
+
+def get_retriever(size):
+    """每個索引（db_300、db_500…）只建一次檢索器；reranker 模型在 hybrid.py 裡共用。"""
+    if size not in _RETRIEVERS:
+        db = Chroma(persist_directory=f"db_{size}", embedding_function=EMB, collection_name="projects")
+        _RETRIEVERS[size] = HybridRetriever(db)
+    return _RETRIEVERS[size]
+
+
+def get_store():
+    global _STORE
+    if _STORE is None:
+        _STORE = SlideStore()
+    return _STORE
+
+
+# 整頁回傳前先整理格式（圖表表格轉句子、備忘稿放前面…，見 clean_format.py）。
+# exp_oracle.py 實驗：同樣資訊只改寫法，重點涵蓋率 53% → 71%（顯著）；實際流程支持率 73% → 87%（顯著）。
+CLEAN = os.environ.get("RAG_CLEAN", "1") == "1"
+
+
+def retrieve(question, size=None, mode=None, k=None, n_candidates=None, parent=None):
+    size, mode = size or DB_SIZE, mode or MODE
+    k, n_candidates = k or TOP_K, n_candidates or N_CANDIDATES
+    parent = PARENT if parent is None else parent
+    r = get_retriever(size)
+    if parent:
+        docs = retrieve_parents(r, get_store(), question, mode=mode, k=k, n_candidates=n_candidates)
+        if CLEAN:
+            from clean_format import clean_slide
+            docs = [type(d)(page_content=clean_slide(d.page_content), metadata=dict(d.metadata)) for d in docs]
+        return docs
+    return r.retrieve(question, mode=mode, k=k, n_candidates=n_candidates)
+
+
+# num_ctx：Ollama 預設的 context 只有 2048 tokens（依版本不同），送 5 段或整張投影片時會被默默截斷，
+# 所以明確設成 8192；qwen2.5:3b 多出的 KV cache 約 0.3GB，GTX 1650 放得下。
+llm = ChatOllama(model="qwen2.5:3b", temperature=0.1, num_ctx=8192)
 
 PROMPT = """你是專案問答助理。只能根據下方「參考資料」回答；資料中沒有的內容請回答「資料中沒有提到」，不要猜測。
 
@@ -31,8 +81,8 @@ PROMPT = """你是專案問答助理。只能根據下方「參考資料」回�
 
 問題：{question}"""
 
-def answer(question: str):
-    hits = retriever.invoke(question)
+def generate(question: str, hits):
+    """給定參考段落，產生回答（檢索和生成分開，實驗時可以直接指定段落，例如 exp_oracle.py）。"""
     context = "\n\n".join(
         f"[{i+1}] ({h.metadata['source']})\n{h.page_content}" for i, h in enumerate(hits)
     )
@@ -42,7 +92,13 @@ def answer(question: str):
     text = text.replace("為瞭解", "為了解")
     # 小模型有時還是會先重複一次問題（「問題：…」），這裡把開頭那行拿掉
     text = re.sub(r"^\s*問題[:：].*\n+", "", text)
-    return text, hits
+    return text
+
+
+def answer(question: str, **cfg):
+    """cfg 可覆寫 size／mode／k／n_candidates／parent，給 eval_answers.py 比較不同設定用。"""
+    hits = retrieve(question, **cfg)
+    return generate(question, hits), hits
 
 
 def cited_ids(text: str):
@@ -65,7 +121,7 @@ def overlap_scores(text: str, hits):
 
 if __name__ == "__main__":
     text, hits = answer(sys.argv[1])
-    print(f"（使用 db_{DB_SIZE}）")
+    print(f"（使用 db_{DB_SIZE}，檢索模式 {MODE}，{'整頁回傳' if PARENT else '回傳 chunk'}，Top-{TOP_K}）")
     print(text)
     used = cited_ids(text)
     scores = overlap_scores(text, hits)

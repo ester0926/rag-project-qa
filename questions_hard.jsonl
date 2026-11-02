@@ -1,0 +1,20 @@
+{"id": "hard-01", "type": "A-關鍵字", "q": "DATABASE_URL 沒設定時，打開 /docs 會出現什麼錯誤？", "source": "docs/taide.md", "slides": [7], "answer": "logs 出現 ArgumentError … got None，create_engine(DATABASE_URL) 讀不到值"}
+{"id": "hard-02", "type": "B-改寫", "q": "研究團隊說模型已經做好了，你們用什麼流程確認它真的能被呼叫？", "source": "docs/taide.md", "slides": [4, 5], "answer": "六步驟：標準化取件、載入啟動、Port/Env/Volume、API 驗證、外部服務模擬、回報與文件"}
+{"id": "hard-03", "type": "C-不提專案", "q": "主機沒有顯示卡，那個分析動物影片的模型最後怎麼部署？", "source": "docs/taide.md", "slides": [9, 13], "answer": "子8 改 CPU 版，timeout 調 1 小時並修正規格書"}
+{"id": "hard-04", "type": "D-整合", "q": "各子計畫申報的延遲上限和實際量到的延遲比起來如何？", "source": "docs/taide.md", "slides": [12], "answer": "例如茶樹病害申報 5 秒、實測 0.144 秒；電量預測申報 1 秒、實測 1.53 秒"}
+{"id": "hard-05", "type": "E-為什麼", "q": "為什麼 API 規格書寫錯，LLM 就會呼叫失敗？", "source": "docs/taide.md", "slides": [3, 10], "answer": "規格書是給 LLM 的工具說明（function calling），LLM 依規格組參數，實作不符就失敗"}
+{"id": "hard-06", "type": "A-關鍵字", "q": "Gemma 3 4B 和 Gemma 3 12B 各自負責什麼？", "source": "docs/thesis.md", "slides": [5, 7], "answer": "4B 生成對話；12B 評分（LLM-as-a-Judge）與萃取畫像"}
+{"id": "hard-07", "type": "B-改寫", "q": "如果把使用者的偏好故意配錯人，排序結果會怎樣？", "source": "docs/thesis.md", "slides": [12], "answer": "偏好配對檢查：打亂配對後 R@1 明顯下降，代表模型確實使用偏好"}
+{"id": "hard-08", "type": "C-不提專案", "q": "候選歌從 500 首增加到 1000 首時，第一名命中率剩多少？", "source": "docs/thesis.md", "slides": [13], "answer": "1000 首 R@1 21.09%、R@10 67.54%"}
+{"id": "hard-09", "type": "D-整合", "q": "如果要把這個推薦模型做成產品，還缺哪些東西？", "source": "docs/thesis.md", "slides": [2, 14], "answer": "Retriever 粗篩＋精排、真人回饋與 A/B test、batching/cache/量化、監控與 logging"}
+{"id": "hard-10", "type": "E-為什麼", "q": "為什麼要把 [RANK] token 放在序列最後面？", "source": "docs/thesis.md", "slides": [6, 10], "answer": "因果遮罩下最後一個位置才看得到全部模態與文字"}
+{"id": "hard-11", "type": "A-關鍵字", "q": "Fleiss κ 0.53 指的是哪一種標記的一致性？", "source": "docs/emotion.md", "slides": [6], "answer": "4 人標記情緒影像的一致性"}
+{"id": "hard-12", "type": "B-改寫", "q": "學生一臉困惑時，系統怎麼判斷他是在思考還是卡住了？", "source": "docs/emotion.md", "slides": [3, 9], "answer": "動態困惑分配：看下一個情緒，接喜悅/投入/驚訝為高參與，接挫折/無聊為低參與"}
+{"id": "hard-13", "type": "C-不提專案", "q": "原本只標了 20 張的驚訝表情，擴增後變成幾張？", "source": "docs/emotion.md", "slides": [6], "answer": "20 張擴增到 200 張"}
+{"id": "hard-14", "type": "D-整合", "q": "這套方法目前有哪些限制？下一步打算怎麼改？", "source": "docs/emotion.md", "slides": [2, 13], "answer": "資料小且不平衡、單一課程；增加低成效樣本、SMOTE、Focal Loss 等"}
+{"id": "hard-15", "type": "E-為什麼", "q": "為什麼依情緒轉換點切割，會比每 3 秒切一段更好？", "source": "docs/emotion.md", "slides": [3, 8, 10], "answer": "固定切割可能截斷情緒轉換、一段混多種情緒；Dynp 切點跟著情緒走，AUC 0.573→0.644"}
+{"id": "hard-16", "type": "A-關鍵字", "q": "C0Z100 東華站的資料拿來做什麼？", "source": "docs/aicup.md", "slides": [8], "answer": "中央氣象署即時觀測，補足自迴歸推論時的天氣輸入"}
+{"id": "hard-17", "type": "B-改寫", "q": "太陽很大的時候，感測器讀數不再往上升，你們怎麼補救？", "source": "docs/aicup.md", "slides": [3, 6], "answer": "光照度計飽和，依時段比例（9:00=100%）回推並線性插值"}
+{"id": "hard-18", "type": "C-不提專案", "q": "加入太陽角度特徵的那次提交，分數變好還是變差？", "source": "docs/aicup.md", "slides": [9], "answer": "變差：Public 395.9、Private 387.8（萬），比最佳 149.0 差很多"}
+{"id": "hard-19", "type": "D-整合", "q": "如果重做這個比賽，你會改哪些地方？", "source": "docs/aicup.md", "slides": [11], "answer": "時序交叉驗證、GBDT baseline、以資料擬合光照修正、逐站誤差分析"}
+{"id": "hard-20", "type": "E-為什麼", "q": "為什麼推論時要一步一步往後預測，而不是一次輸出 48 步？", "source": "docs/aicup.md", "slides": [8], "answer": "只有預測前一日與當日 60 筆資料，每預測一步再與氣象署觀測合併成新輸入，維持 Train/Inference 一致"}

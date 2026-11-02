@@ -8,3 +8,5 @@ streamlit==1.66.0
 opencc-python-reimplemented==0.1.7
 # 準備文件用（pptx → markdown）
 markitdown[pptx]==0.1.8
+# 混合檢索與 reranker（2026-10 新增；BM25 為 hybrid.py 自行實作，不需額外套件）
+fastembed>=0.4   # reranker 用 onnxruntime 執行，不需要 PyTorch

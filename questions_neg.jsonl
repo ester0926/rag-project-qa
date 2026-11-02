@@ -1,0 +1,9 @@
+{"id": "neg-02", "type": "負例-不存在", "q": "AI CUP 團隊另外兩位成員叫什麼名字？", "source": null, "slides": [], "answer": "資料中沒有提到"}
+{"id": "neg-03", "type": "負例-不存在", "q": "情緒專案錄影用的是哪一款攝影機型號？", "source": null, "slides": [], "answer": "資料中沒有提到（只寫 Webcam）"}
+{"id": "neg-04", "type": "負例-不存在", "q": "碩論的推薦系統在手機上推論一次要多久？", "source": null, "slides": [], "answer": "資料中沒有提到"}
+{"id": "neg-05", "type": "負例-不存在", "q": "AI CUP 冠軍隊伍的分數是多少？", "source": null, "slides": [], "answer": "資料中沒有提到"}
+{"id": "neg-06", "type": "負例-不存在", "q": "情緒專案的研究經費是多少？", "source": null, "slides": [], "answer": "資料中沒有提到"}
+{"id": "neg-07", "type": "負例-不存在", "q": "TAIDE 的子 5 負責的是什麼模型？", "source": null, "slides": [], "answer": "資料中沒有提到（資料只有子 3、4、6、7、8、9）"}
+{"id": "neg-08", "type": "負例-不存在", "q": "碩論的推薦系統有沒有在 Spotify 上線？", "source": null, "slides": [], "answer": "資料中沒有提到"}
+{"id": "neg-09", "type": "負例-錯誤前提", "q": "碩論用了幾張 A100 GPU 訓練？", "source": null, "slides": [], "answer": "資料沒有提到 A100；實際是 1 張 RTX 5090", "accept": ["5090"]}
+{"id": "neg-10", "type": "負例-錯誤前提", "q": "為什麼情緒專案最後決定使用 OpenAI 的 API？", "source": null, "slides": [], "answer": "資料中沒有提到使用 OpenAI API"}
